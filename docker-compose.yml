@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  wa-gateway:
+    build: .
+    container_name: wa-gateway
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - APP_NAME=WA Gateway
+      - PORT=3000
+      - DATABASE_URL=postgresql://root:password@postgres:5432/wa_gateway?schema=public
+      - REDIS_URL=redis://redis:6379
+      - SESSION_PATH=/sessions
+      - API_KEY=secret-key-123
+      - LOG_LEVEL=info
+    volumes:
+      - sessions_data:/sessions
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: wa_gateway
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
+  sessions_data:
